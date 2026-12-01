@@ -359,8 +359,8 @@ let DATA = null;
 const RULES = {
   maxRounds: 2, playoffSpots: 6, byes: 2, officersTeam: "MIT Golf Officers",
   signupCloses: new Date("2026-11-01T23:59:00-05:00"),
-  qualifyingCloses: new Date("2026-11-29T23:59:00-05:00"),
-  playoffsStart: new Date("2026-11-30T00:00:00-05:00"),
+  qualifyingCloses: new Date("2026-12-03T23:59:00-05:00"),   // extended from Sun Nov 29
+  playoffsStart: new Date("2026-12-04T00:00:00-05:00"),
   finalWeek: new Date("2026-12-07T00:00:00-05:00"),
 };
 
@@ -471,8 +471,8 @@ $("updated").textContent = "Updated " + upd.toLocaleString(undefined, { weekday:
 /* ---------- Status ---------- */
 const days = Math.ceil((RULES.qualifyingCloses - now) / 864e5);
 let ph;
-if (now < RULES.qualifyingCloses) ph = ["Qualifying open", days <= 1 ? "Closes today" : `${days} days left`, "Closes Sun Nov 29 · Thanksgiving week: check Z Center hours", ""];
-else if (now < RULES.playoffsStart) ph = ["Qualifying closed", "Seeds locked", "Wildcards start the week of Nov 30", ""];
+if (now < RULES.qualifyingCloses) ph = ["Qualifying open", days <= 1 ? "Closes today" : `${days} days left`, "Extended: closes Thu Dec 3 at 11:59 PM", ""];
+else if (now < RULES.playoffsStart) ph = ["Qualifying closed", "Seeds locked", "Wildcards and semis next · dates TBA", ""];
 else if (now < RULES.finalWeek) ph = ["Playoffs", "Wildcards & semis", "8–10 PM @ Z Center", ""];
 else ph = ["Final week", "The Final", "Course chosen by audience vote", " final"];
 const rounds = played.reduce((n, t) => n + t.rounds.filter(r => r.counted).length, 0);
@@ -512,7 +512,7 @@ const sf2 = card("SF2", "Semifinal 2", seed(2), m2.w, "Seed #2", "Match 2 winner
 const f = card("F", "The Final", sf1.w, sf2.w, "Semifinal 1 winner", "Semifinal 2 winner", "Course chosen by audience vote", "final");
 const TROPHY = `<svg width="44" height="44" viewBox="0 0 44 44" aria-hidden="true"><path d="M13 6h18v9a9 9 0 0 1-18 0z" fill="#f2c14e"/><path d="M13 9H7v3a7 7 0 0 0 7 7M31 9h6v3a7 7 0 0 1-7 7" stroke="#f2c14e" stroke-width="2.5" fill="none"/><rect x="20" y="23" width="4" height="8" fill="#c9952a"/><rect x="14" y="31" width="16" height="5" rx="1.5" fill="#f2c14e"/></svg>`;
 $("bracket").innerHTML = `
-  <div><div class="col-h r">Wildcards · week of Nov 30</div><div class="col">${m1.html}${m2.html}</div></div>
+  <div><div class="col-h r">Wildcards</div><div class="col">${m1.html}${m2.html}</div></div>
   <div><div class="col-h g">Semifinals</div><div class="col">${sf1.html}${sf2.html}</div></div>
   <div><div class="trophy">${TROPHY}</div><div class="col-h y">Championship · week of Dec 7</div><div class="col">${f.html}
     ${f.w ? `<div class="champ"><small>Champions</small>${esc(f.w.name)}</div>` : ""}</div></div>`;
