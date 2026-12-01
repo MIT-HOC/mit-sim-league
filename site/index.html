@@ -471,7 +471,7 @@ $("updated").textContent = "Updated " + upd.toLocaleString(undefined, { weekday:
 /* ---------- Status ---------- */
 const days = Math.ceil((RULES.qualifyingCloses - now) / 864e5);
 let ph;
-if (now < RULES.qualifyingCloses) ph = ["Qualifying open", days <= 1 ? "Closes today" : `${days} days left`, "Extended: closes Thu Dec 3 at 11:59 PM", ""];
+if (now < RULES.qualifyingCloses) ph = ["Qualifying open", "Closes soon", "Get your rounds in", ""];
 else if (now < RULES.playoffsStart) ph = ["Qualifying closed", "Seeds locked", "Wildcards and semis next · dates TBA", ""];
 else if (now < RULES.finalWeek) ph = ["Playoffs", "Wildcards & semis", "8–10 PM @ Z Center", ""];
 else ph = ["Final week", "The Final", "Course chosen by audience vote", " final"];
