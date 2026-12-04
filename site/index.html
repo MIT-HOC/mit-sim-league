@@ -17,12 +17,13 @@
   --red:#a31f34; --red-dk:#6d1222; --red-hi:#e04a62; --red-soft:rgba(224,74,98,.14); --red-txt:#ff8fa0;
   --gold:#f2c14e; --gold-lt:#ffd978; --gold-soft:rgba(242,193,78,.14);
   --green:#17402b; --green-md:#1f5a3c; --green-dk:#0e2a1b; --green-hi:#6fd09a; --green-txt:#dff5e8;
-  --cream:#efe6cf; --ink:#2a1006; --wanted:#6b1020; --white:#ffffff;
+  --cream:#efe6cf; --tm:#ff6a13; --tm-ink:#1c0b00; --ink:#2a1006; --wanted:#6b1020; --white:#ffffff;
   --radius:14px;
   --display:"Barlow Condensed","Arial Narrow",system-ui,sans-serif;
   --body:"Barlow",system-ui,-apple-system,"Segoe UI",sans-serif;
 }
 *{box-sizing:border-box}
+[hidden]{display:none!important}
 body{margin:0;color:var(--text);font:400 16px/1.5 var(--body);background-color:var(--bg);background-image:
   radial-gradient(900px 520px at 92% -6%, rgba(163,31,52,.42), transparent 62%),
   radial-gradient(760px 520px at -12% 34%, rgba(23,64,43,.55), transparent 60%),
@@ -125,6 +126,16 @@ tr.cut td{padding:0;border-bottom:0}
 .cutline.yet span{color:var(--muted)}
 tr.yet .team{color:var(--text);opacity:.9}
 tr.yet .net{color:var(--faint)}
+tr.out .tn{text-decoration:line-through;text-decoration-color:var(--red-hi);text-decoration-thickness:2px;color:var(--muted)}
+tr.out .net,tr.out .topar{color:var(--faint);text-decoration:line-through}
+tr.out td{color:var(--faint)}
+tr.out .players{opacity:.7}
+tr.out .dot.on{background:var(--faint);border-color:var(--faint)}
+.tag.out{background:transparent;border:1px solid var(--line);color:var(--faint)}
+.tag.tm{display:inline-flex;align-items:center;gap:5px;background:var(--tm);color:var(--tm-ink);font:700 11px/1 ui-monospace,"SFMono-Regular",Menlo,Consolas,monospace;letter-spacing:.02em;text-transform:none;padding:4px 7px;border-radius:4px;box-shadow:0 0 0 1px rgba(255,106,19,.35),0 0 12px rgba(255,106,19,.35)}
+.tag.tm svg{width:12px;height:12px;flex:none;color:var(--tm-ink);animation:tmblink 1.2s steps(2,start) infinite}
+@keyframes tmblink{to{visibility:hidden}}
+.tag.bounty{background:var(--cream);color:var(--wanted);font-family:Georgia,"Times New Roman",serif;letter-spacing:.06em;box-shadow:0 0 0 1px rgba(242,193,78,.6)}
 .empty{padding:30px 16px;text-align:center;color:var(--muted)}
 
 .bracket{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;align-items:center}
@@ -224,6 +235,9 @@ footer b span{color:var(--red-hi)}
   td.pos{width:42px;padding-left:12px;font-size:20px}
   .net{font-size:22px}
   .hide-s,.players{display:none}
+  .tag{white-space:normal;line-height:1.15}
+  .tag.tm{font-size:10px;padding:4px 6px}
+  td.pos{width:36px}
   .stat{padding:12px}
   .inputs{grid-template-columns:repeat(2,minmax(0,1fr))}
   .stat .sub{font-size:12px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -233,12 +247,10 @@ footer b span{color:var(--red-hi)}
 </style>
 </head>
 <body>
-<div class="topbar" id="topbar" hidden><div class="wrap">Last day to sign up · Sunday, Nov 1</div></div>
 <div class="wrap">
   <header>
     <div class="kicker">MIT Golf Club · Fall 2026</div>
     <h1>Simulator <span class="r">League</span></h1>
-    <div class="badge" id="badge" hidden><small>Sign-ups<br>close</small><b>Nov 1</b></div>
     <div class="chips">
       <span class="chip r">Teams of 4–6</span>
       <span class="chip g">9-hole scramble</span>
@@ -268,6 +280,15 @@ footer b span{color:var(--red-hi)}
 
   <div class="status" id="status"></div>
 
+  <section class="sec red">
+    <div class="sec-head">
+      <h2>Playoff bracket</h2>
+      <div class="meta" id="bracketMeta"></div>
+    </div>
+    <div class="bracket" id="bracket"></div>
+    <div class="note">Seeds set by qualifying scores. In each wildcard the higher seed (#3 or #4) picks the course. The final's course is chosen by audience vote.</div>
+  </section>
+
   <section class="sec gold">
     <div class="sec-head">
       <h2>Qualifying standings</h2>
@@ -289,15 +310,6 @@ footer b span{color:var(--red-hi)}
         <tbody id="standings"><tr><td colspan="7" class="empty">Loading the league table…</td></tr></tbody>
       </table>
     </div>
-  </section>
-
-  <section class="sec red">
-    <div class="sec-head">
-      <h2>Playoff bracket</h2>
-      <div class="meta" id="bracketMeta"></div>
-    </div>
-    <div class="bracket" id="bracket"></div>
-    <div class="note">Seeds set by qualifying scores. In each wildcard the higher seed (#3 or #4) picks the course. All playoff matches 8–10 PM @ Z Center. The final's course is chosen by audience vote.</div>
   </section>
 
   <section class="sec green" id="handicaps">
@@ -359,9 +371,9 @@ let DATA = null;
 const RULES = {
   maxRounds: 2, playoffSpots: 6, byes: 2, officersTeam: "MIT Golf Officers",
   signupCloses: new Date("2026-11-01T23:59:00-05:00"),
-  qualifyingCloses: new Date("2026-12-03T23:59:00-05:00"),   // extended from Sun Nov 29
-  playoffsStart: new Date("2026-12-04T00:00:00-05:00"),
-  finalWeek: new Date("2026-12-07T00:00:00-05:00"),
+  qualifyingCloses: new Date("2026-12-03T15:00:00-05:00"),   // closed Thu Dec 3 (originally Sun Nov 29)
+  playoffsStart: new Date("2026-12-03T15:00:00-05:00"),
+  finalWeek: new Date("9999-12-31T00:00:00-05:00"),          // no date set: switch to "The Final" by changing this
 };
 
 function render(){
@@ -423,26 +435,34 @@ played.forEach((t, i) => {
 waiting.sort((a, b) => a.name.localeCompare(b.name));
 
 const isOfficers = (t) => key(t.name) === key(RULES.officersTeam);
+const closed = now >= RULES.qualifyingCloses;
+const officers = played.find(isOfficers);
+const officersOut = closed && (!officers || officers.seed > RULES.playoffSpots);
+const WARN = `<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 1.5 15 14H1z" fill="currentColor"/><rect x="7.2" y="5.5" width="1.6" height="4.6" fill="#ff6a13"/><rect x="7.2" y="11.2" width="1.6" height="1.6" fill="#ff6a13"/></svg>`;
 const baseTags = (t) => [
-  isOfficers(t) ? `<span class="tag wanted">Wanted</span>` : "",
+  isOfficers(t) ? (closed
+    ? `<span class="tag tm" title="Official statement from the officers: the launch monitor was off. Definitely.">${WARN}TrackMan miscalibrated</span>`
+    : `<span class="tag wanted">Wanted</span>`) : "",
+  // Poster rule: if the officers miss the playoffs, the team that grabs the last playoff spot collects the bounty
+  officersOut && t.seed === RULES.playoffSpots ? `<span class="tag bounty" title="A dozen NCCGA Srixon golf balls for every player">★ Bounty collected</span>` : "",
   t.unknown ? `<span class="tag warn">Check team name</span>` : t.hcp == null ? `<span class="tag warn">Hcp TBD</span>` : "",
 ].join(" ");
 const dots = (n) => Array.from({ length: RULES.maxRounds }, (_, k) => `<span class="dot${k < n ? " on" : ""}"></span>`).join("");
 
 const rows = [];
 played.forEach((t) => {
-  const cls = t.seed <= RULES.byes ? "bye" : t.seed <= RULES.playoffSpots ? "wc" : "";
+  const cls = t.seed <= RULES.byes ? "bye" : t.seed <= RULES.playoffSpots ? "wc" : closed ? "out" : "";
   const fresh = t.rounds.some(r => r.counted && isRecent(r.at));
   const tags = [
     fresh ? `<span class="tag new">New</span>` : "",
-    cls === "bye" ? `<span class="tag bye">Bye to semis</span>` : cls === "wc" ? `<span class="tag wc">Wildcard</span>` : "",
+    cls === "bye" ? `<span class="tag bye">Bye to semis</span>` : cls === "wc" ? `<span class="tag wc">Wildcard</span>` : cls === "out" ? `<span class="tag out">Eliminated</span>` : "",
     baseTags(t),
   ].join(" ");
   const roundsTxt = t.rounds.filter(r => r.counted).map(r => `<span class="${r.best ? "r-best" : "r-off"}">${fmt(r.gross)}</span>`).join(" · ");
   const tp = r1(t.net - DATA.par);
   rows.push(`<tr class="${cls}">
     <td class="pos l">${esc(t.pos)}</td>
-    <td class="l"><div class="team">${esc(t.name)} ${tags}</div><div class="players">${t.players.map(esc).join(" · ")}</div></td>
+    <td class="l"><div class="team"><span class="tn">${esc(t.name)}</span> ${tags}</div><div class="players">${t.players.map(esc).join(" · ")}</div></td>
     <td class="num"><span class="rounds">${dots(t.rounds.filter(r => r.counted).length)}</span><div class="players">${roundsTxt}</div></td>
     <td class="hide-s num">${fmt(t.gross)}</td>
     <td class="hide-s num">${hcpTxt(t.hcp)}</td>
@@ -453,10 +473,10 @@ played.forEach((t) => {
     rows.push(`<tr class="cut"><td colspan="7"><div class="cutline"><span>Playoff line</span></div></td></tr>`);
 });
 if (waiting.length){
-  rows.push(`<tr class="cut"><td colspan="7"><div class="cutline yet"><span>Yet to play</span></div></td></tr>`);
-  waiting.forEach((t) => rows.push(`<tr class="yet">
+  rows.push(`<tr class="cut"><td colspan="7"><div class="cutline yet"><span>${closed ? "No qualifying round" : "Yet to play"}</span></div></td></tr>`);
+  waiting.forEach((t) => rows.push(`<tr class="yet${closed ? " out" : ""}">
     <td class="pos l">–</td>
-    <td class="l"><div class="team">${esc(t.name)} ${baseTags(t)}</div><div class="players">${t.players.map(esc).join(" · ")}</div></td>
+    <td class="l"><div class="team"><span class="tn">${esc(t.name)}</span> ${closed ? `<span class="tag out">Eliminated</span> ` : ""}${baseTags(t)}</div><div class="players">${t.players.map(esc).join(" · ")}</div></td>
     <td class="num"><span class="rounds">${dots(0)}</span></td>
     <td class="hide-s num">–</td>
     <td class="hide-s num">${hcpTxt(t.hcp)}</td>
@@ -466,14 +486,15 @@ if (waiting.length){
 }
 $("standings").innerHTML = rows.join("") || `<tr><td colspan="7" class="empty">No teams yet.</td></tr>`;
 const upd = new Date(DATA.updated);
-$("updated").textContent = "Updated " + upd.toLocaleString(undefined, { weekday: "short", month: "short", day: "numeric", hour: "numeric", minute: "2-digit" });
+$("updated").textContent = closed ? "Final · qualifying closed"
+  : "Updated " + upd.toLocaleString(undefined, { weekday: "short", month: "short", day: "numeric", hour: "numeric", minute: "2-digit" });
 
 /* ---------- Status ---------- */
 const days = Math.ceil((RULES.qualifyingCloses - now) / 864e5);
 let ph;
 if (now < RULES.qualifyingCloses) ph = ["Qualifying open", "Closes soon", "Get your rounds in", ""];
 else if (now < RULES.playoffsStart) ph = ["Qualifying closed", "Seeds locked", "Wildcards and semis next · dates TBA", ""];
-else if (now < RULES.finalWeek) ph = ["Playoffs", "Wildcards & semis", "8–10 PM @ Z Center", ""];
+else if (now < RULES.finalWeek) ph = ["Playoffs", "Wildcards & semis", "Top 6 teams · seeds locked", ""];
 else ph = ["Final week", "The Final", "Course chosen by audience vote", " final"];
 const rounds = played.reduce((n, t) => n + t.rounds.filter(r => r.counted).length, 0);
 const lead = played[0];
@@ -483,10 +504,6 @@ $("status").innerHTML = `
   <div class="stat rd"><div class="lbl">Rounds</div><div class="val num">${rounds}</div><div class="sub">posted</div></div>
   <div class="stat ln"><div class="lbl">Low net</div><div class="val num">${lead ? fmt(lead.net) : "–"}</div><div class="sub">${lead ? esc(lead.name) : "No rounds yet"}</div></div>`;
 
-/* ---------- Sign-up deadline ---------- */
-const signupOpen = now <= RULES.signupCloses;
-$("topbar").hidden = !signupOpen;
-$("badge").hidden = !signupOpen;
 
 /* ---------- Bracket ---------- */
 const res = {}; (DATA.playoffs || []).forEach(p => res[p.match] = p);   // match: W1, W2, SF1, SF2, F
@@ -514,7 +531,7 @@ const TROPHY = `<svg width="44" height="44" viewBox="0 0 44 44" aria-hidden="tru
 $("bracket").innerHTML = `
   <div><div class="col-h r">Wildcards</div><div class="col">${m1.html}${m2.html}</div></div>
   <div><div class="col-h g">Semifinals</div><div class="col">${sf1.html}${sf2.html}</div></div>
-  <div><div class="trophy">${TROPHY}</div><div class="col-h y">Championship · week of Dec 7</div><div class="col">${f.html}
+  <div><div class="trophy">${TROPHY}</div><div class="col-h y">Championship</div><div class="col">${f.html}
     ${f.w ? `<div class="champ"><small>Champions</small>${esc(f.w.name)}</div>` : ""}</div></div>`;
 $("bracketMeta").textContent = now >= RULES.qualifyingCloses ? "Seeds locked" : (played.length ? "Projected — if qualifying ended now" : "");
 
@@ -525,7 +542,7 @@ function ago(d){
   if (s < 3600) return Math.max(1, Math.round(s / 60)) + "m ago";
   if (s < 86400) return Math.round(s / 3600) + "h ago";
   if (s < 86400 * 7) return Math.round(s / 86400) + "d ago";
-  return d.toLocaleDateString(undefined, { month: "short", day: "numeric" });
+  const w = Math.round(s / (86400 * 7)); return w + (w === 1 ? " week ago" : " weeks ago");
 }
 const feed = [];
 for (const t of teams.values()) for (const r of t.rounds) if (r.counted) feed.push({ t, r });   // extra rounds past the limit are left off
