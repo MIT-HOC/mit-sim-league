@@ -175,5 +175,27 @@
    ],
    "hcp": 6.4
   }
+ ],
+ "playoffs": [
+  {
+   "match": "W1",
+   "winner": "Donuts No Dunkin",
+   "score": "Match play · won by 1 hole",
+   "course": "Sutton Bay · front 9"
+  },
+  {
+   "match": "W2",
+   "winner": "Pimp My Drive",
+   "score": "Stroke play · both shot 38 · net 30.7 v 33.9",
+   "course": "The Old Course, St Andrews · back 9"
+  },
+  {
+   "match": "SF1",
+   "course": "Pebble Beach · front 9"
+  },
+  {
+   "match": "SF2",
+   "course": "Pebble Beach · front 9"
+  }
  ]
 }
