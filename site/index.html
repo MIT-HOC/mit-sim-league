@@ -494,7 +494,12 @@ const days = Math.ceil((RULES.qualifyingCloses - now) / 864e5);
 let ph;
 if (now < RULES.qualifyingCloses) ph = ["Qualifying open", "Closes soon", "Get your rounds in", ""];
 else if (now < RULES.playoffsStart) ph = ["Qualifying closed", "Seeds locked", "Wildcards and semis next · dates TBA", ""];
-else if (now < RULES.finalWeek) ph = ["Playoffs", "Wildcards & semis", "Top 6 teams · seeds locked", ""];
+else if (now < RULES.finalWeek){
+  const won = new Set((DATA.playoffs || []).filter(p => p.winner).map(p => p.match));
+  if (won.has("SF1") && won.has("SF2")) ph = ["Playoffs", "The Final", "Semifinals complete", " final"];
+  else if (won.has("W1") && won.has("W2")) ph = ["Playoffs", "Semifinals", "Wildcards complete", ""];
+  else ph = ["Playoffs", "Wildcards & semis", "Top 6 teams · seeds locked", ""];
+}
 else ph = ["Final week", "The Final", "Course chosen by audience vote", " final"];
 const rounds = played.reduce((n, t) => n + t.rounds.filter(r => r.counted).length, 0);
 const lead = played[0];
